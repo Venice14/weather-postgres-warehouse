@@ -1,4 +1,4 @@
-﻿name: Daily Cloud PostgreSQL ETL
+name: Daily Cloud PostgreSQL ELT
 
 on:
   schedule:
@@ -7,21 +7,28 @@ on:
   push:
 
 jobs:
-  load-postgres:
+  run-cloud-elt:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Cloud PostgreSQL Upsert Pipeline
+      - name: Extract and Load to Neon PostgreSQL
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python load_postgres.py
+
+      - name: Transform and Test with dbt in PostgreSQL
+        working-directory: postgres_dbt
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python -c "import os, subprocess; from urllib.parse import urlparse; u = urlparse(os.environ['DATABASE_URL']); env = os.environ.copy(); env.update({'PGHOST': u.hostname, 'PGUSER': u.username, 'PGPASSWORD': u.password, 'PGDATABASE': u.path.lstrip('/')}); subprocess.run(['dbt', 'build', '--profiles-dir', '.'], env=env, check=True)"

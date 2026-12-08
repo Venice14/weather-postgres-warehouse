@@ -1,0 +1,10 @@
+name: 'postgres_dbt'
+version: '1.0.0'
+profile: 'postgres_dbt'
+model-paths: ['models']
+
+models:
+  postgres_dbt:
+    +materialized: view
+    mart_daily_weather_pg:
+      +materialized: table
