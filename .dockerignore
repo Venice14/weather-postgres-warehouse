@@ -1,0 +1,6 @@
+.env
+.git
+.github
+__pycache__/
+postgres_dbt/target/
+postgres_dbt/logs/
