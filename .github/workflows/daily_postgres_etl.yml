@@ -21,14 +21,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Extract and Load to Neon PostgreSQL
+      - name: Run Prefect Cloud ELT Flow
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python load_postgres.py
-
-      - name: Transform and Test with dbt in PostgreSQL
-        working-directory: postgres_dbt
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: |
-          python -c "import os, subprocess; from urllib.parse import urlparse; u = urlparse(os.environ['DATABASE_URL']); env = os.environ.copy(); env.update({'PGHOST': u.hostname, 'PGUSER': u.username, 'PGPASSWORD': u.password, 'PGDATABASE': u.path.lstrip('/')}); subprocess.run(['dbt', 'build', '--profiles-dir', '.'], env=env, check=True)"
+        run: python flow.py

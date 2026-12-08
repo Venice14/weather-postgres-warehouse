@@ -4,3 +4,6 @@ sqlalchemy
 psycopg[binary]
 python-dotenv
 dbt-postgres
+prefect
+streamlit
+plotly
